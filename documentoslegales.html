@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Contrato de Venta de Vehículo - R.D.</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+body{font-family:"Segoe UI",Arial,sans-serif;background:#f1f3f6;padding:20px;margin:0;}
+.container{max-width:900px;margin:auto;background:#fff;padding:25px;border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,.1);}
+h2{text-align:center;margin-bottom:20px;}
+label{font-weight:600;display:block;margin-top:10px;}
+input,textarea,select{width:100%;padding:8px;border:1px solid #ccc;border-radius:6px;}
+textarea{resize:none;}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;}
+button{padding:10px 15px;border:none;border-radius:6px;background:#111827;color:#fff;cursor:pointer;}
+.actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;}
+.preview-img{max-width:100%;margin-top:5px;border:1px solid #ddd;border-radius:4px;}
+.historial{margin-top:30px;}
+.historial table{width:100%;border-collapse:collapse;}
+.historial th,.historial td{border:1px solid #ccc;padding:6px;text-align:left;}
+.historial th{background:#f0f0f0;font-weight:bold;}
+.historial button{padding:4px 6px;font-size:12px;margin:0 1px;}
+
+/* =============================
+   ESTILO DE IMPRESIÓN
+============================= */
+@media print{
+  @page{size:A4;margin:2cm;}
+  body{background:#fff;padding:0;font-family:"Times New Roman", serif;font-size:12pt;line-height:1.6;color:#000;}
+  button,select,input,textarea,.actions,.historial,label,.preview-img{display:none !important;}
+  .container{box-shadow:none;border:none;padding:0;max-width:100%;}
+  .print-only{display:block !important;}
+  h3{display:none !important;}
+  h2{font-size:18pt;text-align:center;margin-bottom:20px;text-transform:uppercase;font-weight:bold;}
+  p{text-align:justify;margin:6px 0;}
+  b{border-bottom:1px solid #000000;padding:0 3px;}
+  .firmas{margin-top:60px;display:flex;justify-content:space-between;text-align:center;}
+  .firma{width:30%;font-weight:bold;}
+  .linea{border-top:1px solid #000;margin-top:50px;padding-top:5px;}
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<img src="img/rmstodocar.png" alt="" width="300px">
+<h2>Contrato de Compraventa de Vehículo</h2>
+
+<h3>Datos del VENDEDOR</h3>
+<div class="grid">
+  <div><label>Nombre</label><input id="vendedorNombre" type="text" placeholder="Opcional"></div>
+  <div><label>Cédula</label><input id="vendedorCedula" placeholder="Opcional"></div>
+  <div><label>Teléfono</label><input id="vendedorTelefono" type="tel" placeholder="Opcional"></div>
+  <div><label>Dirección</label><input id="vendedorDireccion" type="text" placeholder="Opcional"></div>
+</div>
+
+<h3>Datos del COMPRADOR</h3>
+<div class="grid">
+  <div><label>Nombre</label><input id="cliente"  type="text" placeholder="Opcional"></div>
+  <div><label>Cédula</label><input id="cedula" placeholder="Opcional"></div>
+  <div><label>Teléfono</label><input id="telefono" type="tel" placeholder="Opcional"></div>
+  <div><label>Dirección</label><input id="direccion" type="text" placeholder="Opcional"></div>
+</div>
+
+<h3>Imágenes de Cédula (solo para guardar, no aparece en impresión)</h3>
+<div class="grid">
+  <div>
+    <label>Cédula (Frontal)</label>
+    <input type="file" id="imgCedula" accept="image/*" onchange="previsualizarCedula(event)">
+    <img id="previewCedula" class="preview-img" style="display:none"/>
+  </div>
+  <div>
+    <label>Cédula (Reverso)</label>
+    <input type="file" id="imgCedulaReverso" accept="image/*" onchange="previsualizarCedulaReverso(event)">
+    <img id="previewCedulaReverso" class="preview-img" style="display:none"/>
+  </div>
+</div>
+
+<h3>Datos del Vehículo</h3>
+<div class="grid">
+  <div><label>Vehículo</label><input id="vehiculo" placeholder="Opcional"></div>
+  <div><label>Año</label><input id="anio" type="date" placeholder="Opcional"></div>
+  <div><label>Color</label><input id="color" type="text" placeholder="Opcional"></div>
+  <div><label>Chasis</label><input id="chasis" type="number" placeholder="Opcional"></div>
+  <div><label>Placa</label><input id="placa" type="text" placeholder="Opcional"></div>
+  <div><label>Precio</label><input id="precio" type="number" placeholder="Opcional"></div>
+</div>
+
+<h3>Datos Generales</h3>
+<div class="grid">
+  <div><label>Ciudad</label><input id="ciudad" placeholder="Ej: Santo Domingo"></div>
+  <div><label>Fecha (día)</label><input id="dia" type="date" placeholder="DD"></div>
+  <div><label>Mes</label><input id="mes" type="date" placeholder="Mes"></div>
+  <div><label>Año</label><input id="year" type="date" placeholder="YYYY"></div>
+</div>
+
+<div class="actions">
+  <button onclick="guardarFactura()">💾 Guardar</button>
+  <button onclick="imprimirContratoSeleccionado()">🖨️ Imprimir</button>
+  <button onclick="pdfContratoSeleccionado()">📄 PDF</button>
+</div>
+
+<h3>Historial de Contratos</h3>
+<div class="historial" id="historialContainer"></div>
+
+</div>
+
+<!-- =======================
+     DIV SOLO PARA IMPRESIÓN
+======================= -->
+<div class="print-only" style="display:none">
+<h2>Contrato de Compraventa de Vehículo</h2>
+
+<p>
+En la ciudad de <b id="pCiudad">__________</b>, República Dominicana, a los <b id="pDia">__________</b> días del mes de <b id="pMes">__________</b> del año <b id="pYear">__________</b>, comparecen por una parte el <b>VENDEDOR</b> y por la otra el <b>COMPRADOR</b>, <strong>QUIENES HAN CONVENIDO Y PACTADO LO SIGUIENTE:</strong><br>
+ <strong>PRIMERO:</strong> Por medio del presente Acto de venta, <strong>EL VENDEDOR</strong>,vende, cede y traspasa desde ahora y para siempre,libre de gravámenes y deudas, <strong>EL VEHICULO</strong> ,que <strong>EL COMPRADOR</strong>
+recibe conforme y se indica a continuacion:
+</p>
+
+<p>
+<b>Datos del Vehículo </b><br>
+Un vehículo marca/modelo <b id="pVehiculo">__________</b>, año <b id="pAnio">__________</b>, color <b id="pColor">__________</b>, chasis No. <b id="pChasis">__________</b>, placa No. <b id="pPlaca">__________</b>.
+</p>
+<p>
+<b><strong>SEGUNDO:</strong></b><br>
+ Que El Señor/a<b id="pVendedorNombre">__________</b>Cédula: <b id="pVendedorCedula">__________</b>Dirección: <b id="pVendedorDireccion">__________</b>se denominara en el presente contrato <strong>EL VENDEDOR</strong><br>
+</p>
+<br>
+<p>
+<b> <strong>TERCERO:</strong> </b><br>
+Que El Señor/a <b id="pCliente">__________</b>
+Cédula: <b id="pCedula">__________</b>
+Dirección: <b id="pDireccion">__________</b> que al presente contrato se dominara <strong>EL COMPRADOR</strong> 
+</p>
+<br>
+
+
+<p>
+<b><strong>CUARTO:</strong></b><br>
+      las partes contratantes de comun acuerdo han convenido como precio del referido vehiculo, la suma de <b>RD$ <span id="pPrecio">__________</span></b>, monto que el comprador declara haber recibido a entera satisfacción.
+</p>
+
+<p>
+<b><strong>QUINTO:</strong></b><br>
+<strong>EL VENDEDOR </strong> autoriza la Direccion General de  Impuestos Internos <br>
+ (DGII) a traspasar a favor de <strong>EL COMPRADOR,</strong> sin inconvenientes y cuando <br> fuere de lugar y le sea  requerido, el vehiculo objeto de la presente venta
+</p>
+
+<p>
+<b>Sexto: Jurisdicción</b><br>
+Para todos los fines legales, las partes se someten a las leyes y tribunales de la República Dominicana.
+</p>
+
+<div class="firmas">
+  <div class="firma"><div class="linea"></div>VENDEDOR</div>
+  <div class="firma"><div class="linea"></div>COMPRADOR</div>
+  <div class="firma"><div class="linea"></div>NOTARIO PÚBLICO</div>
+</div>
+</div>
+<b id="pVendedorTelefono"></b>
+ <b id="pTelefono"></b>
+<script>
+  
+let facturas = JSON.parse(localStorage.getItem("facturas")) || [];
+const previewCedula = document.getElementById('previewCedula');
+const previewCedulaReverso = document.getElementById('previewCedulaReverso');
+
+function formatearFecha(valor, parte){
+  if(!valor) return '__________';
+  const d = new Date(valor);
+  if (isNaN(d)) return valor;
+
+  if(parte === 'dia') return String(d.getDate()).padStart(2,'0');
+  if(parte === 'mes') return d.toLocaleString('es-DO', { month: 'long' });
+  if(parte === 'year') return d.getFullYear();
+  return valor;
+}
+
+function actualizarTodosCampos(f){
+  if(!f) return;
+
+  document.getElementById('pCiudad').textContent = f.ciudad || '__________';
+  document.getElementById('pDia').textContent = formatearFecha(f.dia,'dia');
+  document.getElementById('pMes').textContent = formatearFecha(f.mes,'mes');
+  document.getElementById('pYear').textContent = formatearFecha(f.year,'year');
+
+  [
+    'vendedorNombre','vendedorCedula','vendedorDireccion','vendedorTelefono',
+    'cliente','cedula','direccion','telefono',
+    'vehiculo','anio','color','chasis','placa','precio'
+  ].forEach(id=>{
+    const pId = 'p'+id.charAt(0).toUpperCase()+id.slice(1);
+    document.getElementById(pId).textContent = f[id] || '__________';
+  });
+}
+
+function previsualizarCedula(event){
+  const reader = new FileReader();
+  reader.onload = function(){ previewCedula.src = reader.result; previewCedula.style.display='block'; }
+  reader.readAsDataURL(event.target.files[0]);
+}
+function previsualizarCedulaReverso(event){
+  const reader = new FileReader();
+  reader.onload = function(){ previewCedulaReverso.src = reader.result; previewCedulaReverso.style.display='block'; }
+  reader.readAsDataURL(event.target.files[0]);
+}
+
+function guardarFactura(editIndex=null){
+  const f = {};
+  ['vendedorNombre','vendedorCedula','vendedorTelefono','vendedorDireccion','cliente','cedula','telefono','direccion','vehiculo','anio','color','chasis','placa','precio','ciudad','dia','mes','year'].forEach(id=>f[id]=document.getElementById(id).value||'');
+  f.imgCedula = previewCedula.src || '';
+  f.imgCedulaReverso = previewCedulaReverso.src || '';
+  if(editIndex!==null) facturas[editIndex]=f;
+  else facturas.push(f);
+  localStorage.setItem('facturas',JSON.stringify(facturas));
+  cargarHistorial();
+  alert('Contrato guardado!');
+}
+
+function cargarHistorial(){
+  const c = document.getElementById('historialContainer');
+  if(facturas.length===0){c.innerHTML='<p>No hay contratos guardados.</p>'; return;}
+  let t='<table><tr><th>#</th><th>Cliente</th><th>Vehículo</th><th>Acciones</th></tr>';
+  facturas.forEach((f,i)=>t+=`<tr>
+    <td>${i+1}</td><td>${f.cliente||'---'}</td><td>${f.vehiculo||'---'}</td>
+    <td>
+      <button onclick="editarFactura(${i})">Editar</button>
+      <button onclick="eliminarFactura(${i})">Eliminar</button>
+      <button onclick="imprimirContrato(${i})">Imprimir</button>
+      <button onclick="pdfContrato(${i})">PDF</button>
+    </td>
+  </tr>`);
+  t+='</table>'; c.innerHTML=t;
+}
+
+function editarFactura(i){
+  const f=facturas[i];
+  ['vendedorNombre','vendedorCedula','vendedorTelefono','vendedorDireccion','cliente','cedula','telefono','direccion','vehiculo','anio','color','chasis','placa','precio','ciudad','dia','mes','year'].forEach(id=>document.getElementById(id).value=f[id]||'');
+  previewCedula.src=f.imgCedula||''; previewCedula.style.display=f.imgCedula?'block':'none';
+  previewCedulaReverso.src=f.imgCedulaReverso||''; previewCedulaReverso.style.display=f.imgCedulaReverso?'block':'none';
+  actualizarTodosCampos(f);
+  document.querySelector('.actions button[onclick*="guardarFactura"]').onclick=()=>guardarFactura(i);
+}
+
+function eliminarFactura(i){if(confirm('¿Desea eliminar este contrato?')){facturas.splice(i,1);localStorage.setItem('facturas',JSON.stringify(facturas));cargarHistorial();}}
+
+function imprimirContrato(i){actualizarTodosCampos(facturas[i]); const printContents=document.querySelector('.print-only').innerHTML; const originalContents=document.body.innerHTML; document.body.innerHTML=printContents; window.print(); document.body.innerHTML=originalContents; location.reload();}
+
+function pdfContrato(i){actualizarTodosCampos(facturas[i]); html2pdf().from(document.querySelector('.print-only')).set({margin:1,filename:"Contrato_Venta_Vehiculo_RD.pdf",html2canvas:{scale:2}}).save();}
+
+function imprimirContratoSeleccionado(){if(facturas.length>0) imprimirContrato(facturas.length-1);}
+function pdfContratoSeleccionado(){if(facturas.length>0) pdfContrato(facturas.length-1);}
+
+cargarHistorial();
+</script>
+</body>
+</html>
